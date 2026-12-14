@@ -752,15 +752,34 @@ async function fetchLatestNewsPets(maxPosts = 10) {
   const doc = new DOMParser().parseFromString(html, "text/html");
   const links = [];
   const seen = new Set();
-  for (const a of doc.querySelectorAll("a[href]")) {
-    let href = a.getAttribute("href");
-    if (href && href.includes("NewsContent")) {
-      const full = new URL(href, NEWS_LIST_URL).href;
+  const addLink = (href) => {
+    if (!href || links.length >= maxPosts) return;
+    try {
+      const full = new URL(href.replace(/&amp;/g, "&"), NEWS_LIST_URL).href;
       if (!seen.has(full)) { seen.add(full); links.push(full); }
-    }
-    if (links.length >= maxPosts) break;
+    } catch (e) { /* 忽略壞網址 */ }
+  };
+  // 1) 一般 <a href>：只要網址看起來像公告內頁（NewsContent / news 內頁 / 帶 id）
+  const looksLikeNews = (h) => /NewsContent|news[-_/]?(content|detail|view|info)|news\.html\?|[?&](id|nid|sn|no)=\d+/i.test(h || "");
+  for (const a of doc.querySelectorAll("a[href]")) {
+    const href = a.getAttribute("href");
+    if (looksLikeNews(href)) addLink(href);
   }
-  if (!links.length) throw new Error("在公告列表頁裡找不到任何公告連結，網站排版可能已變更");
+  // 2) 連結被寫在 onclick / data-* / script 字串裡時，直接從原始 HTML 用正規表示式撈
+  if (!links.length) {
+    const re = /["'(]([^"'()\s<>]*(?:NewsContent|news[-_/]?(?:content|detail|view|info))[^"'()\s<>]*)["')]/gi;
+    let m;
+    while ((m = re.exec(html)) && links.length < maxPosts) addLink(m[1]);
+  }
+  if (!links.length) {
+    const anchors = [...doc.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"));
+    const newsMentions = (html.match(/.{0,40}news.{0,60}/gi) || []).slice(0, 6);
+    throw new Error(
+      "在公告列表頁裡找不到任何公告連結，網站排版可能已變更\n" +
+      `【診斷】頁面長度 ${html.length} 字元；<a> 共 ${anchors.length} 個；前 8 個連結：${anchors.slice(0, 8).join(" | ") || "(無)"}\n` +
+      `頁面開頭：${html.replace(/\s+/g, " ").slice(0, 300)}\n` +
+      `含 news 的片段：${newsMentions.join(" ⟶ ") || "(無)"}`);
+  }
 
   const found = new Map();
   const errors = [];
