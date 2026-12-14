@@ -472,16 +472,26 @@ function allocPoints(grow, growType, targetLvl, randomTiers, bprate) {
   const biasAxis = biasMap[growType];
   const tiers = grow.toArray();
 
+  // 遊戲規則：每升一級得到 1 點，點數可以先留著；某一項加點後的 BP 不能超過
+  // 「其他四項 BP 加總 + 尚未花掉的剩餘點數」，否則就是爆點，這一點先留著，
+  // 等後面幾級其他項成長後再繼續加（爆點不代表之後都不能再加在同一項）。
+  let pending = 0;
   for (let lvl = 2; lvl <= targetLvl; lvl++) {
+    pending++;
     const baseAtLvl = grow.calcBpAtLevel(lvl, 0).baseBP.toArray();
-    const totals = [0, 1, 2, 3, 4].map((i) => baseAtLvl[i] + alloc[i] + bprate * randomTiers[i]);
     const axisOrder = biasAxis != null ? [biasAxis] : [0, 1, 2, 3, 4].slice().sort((a, b) => tiers[b] - tiers[a]);
-    for (const axis of axisOrder) {
-      const nt = totals.slice(); nt[axis] += 1;
-      const s = nt.reduce((a, v) => a + v, 0);
-      if (nt[axis] > s - nt[axis]) continue;
-      alloc[axis] += 1;
-      break;
+    while (pending > 0) {
+      const totals = [0, 1, 2, 3, 4].map((i) => baseAtLvl[i] + alloc[i] + bprate * randomTiers[i]);
+      const sum = totals.reduce((a, v) => a + v, 0);
+      let placed = false;
+      for (const axis of axisOrder) {
+        const after = totals[axis] + 1;
+        const others = sum - totals[axis];
+        if (after > others + (pending - 1)) continue; // 爆點：這點先留著
+        alloc[axis] += 1; pending -= 1; placed = true;
+        break;
+      }
+      if (!placed) break;
     }
   }
   return alloc;
@@ -504,10 +514,13 @@ function computeStats(base, alloc, randomTiers, bprate) {
 }
 
 function wouldBurst(state, i, delta) {
+  // 加點後該項 BP 不可超過「其他四項 BP 加總 + 尚未花掉的剩餘點數」
   const totals = [0, 1, 2, 3, 4].map((j) => state.base[j] + state.alloc[j] + state.bprate * state.randomTiers[j]);
   totals[i] += delta;
-  const s = totals.reduce((a, v) => a + v, 0);
-  return totals[i] > s - totals[i];
+  const used = state.alloc.reduce((a, v) => a + v, 0) + delta;
+  const remain = state.manualPoints - used;
+  const others = totals.reduce((a, v) => a + v, 0) - totals[i];
+  return totals[i] > others + remain + 1e-9;
 }
 
 function openSimWindow(state) {
@@ -584,7 +597,7 @@ function openSimWindow(state) {
     if (delta > 0) {
       if (state.alloc.reduce((a, v) => a + v, 0) >= state.manualPoints) return;
       if (wouldBurst(state, i, 1)) {
-        toast(`「${TIER_LABELS[i]}」這項 BP 已經高於其他四項加總，\n遊戲規則不允許繼續往這項加點（爆點），已擋下這次操作。`);
+        toast(`「${TIER_LABELS[i]}」這項 BP 會高於「其他四項加總＋剩餘點數」，\n遊戲規則不允許（爆點），已擋下這次操作。`);
         return;
       }
     } else {
@@ -676,6 +689,8 @@ async function fetchViaProxy(url) {
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const text = await resp.text();
       if (!text || text.trim().length < 20) throw new Error("回應內容是空的");
+      if (/5xx-error-landing|cf-error-details|Error code \d{3,4}/i.test(text) && text.length < 20000)
+        throw new Error("對方網站回傳 Cloudflare 錯誤頁（來源網站暫時無法連線或擋掉代理）");
       return text;
     } catch (err) {
       errors.push(`${proxyUrl} → ${err.message}`);
@@ -747,7 +762,27 @@ function parsePetCardsFromHtml(html) {
   return results;
 }
 
+// 由 GitHub Actions 定時抓好的公告寵物資料（news_pets.json，與網站同網域，不需要代理）
+async function fetchNewsPetsFromRepo() {
+  const resp = await fetch("news_pets.json?t=" + Date.now(), { cache: "no-store" });
+  if (!resp.ok) throw new Error(`news_pets.json HTTP ${resp.status}`);
+  const arr = await resp.json();
+  if (!Array.isArray(arr)) throw new Error("news_pets.json 格式不正確");
+  return arr;
+}
+
 async function fetchLatestNewsPets(maxPosts = 10) {
+  try {
+    return await fetchLatestNewsPetsViaProxy(maxPosts);
+  } catch (proxyErr) {
+    let repoPets = [];
+    try { repoPets = await fetchNewsPetsFromRepo(); } catch (e) { /* 沒有也沒關係 */ }
+    if (repoPets.length) return repoPets;
+    throw proxyErr;
+  }
+}
+
+async function fetchLatestNewsPetsViaProxy(maxPosts = 10) {
   const html = await fetchViaProxy(NEWS_LIST_URL);
   const doc = new DOMParser().parseFromString(html, "text/html");
   const links = [];
