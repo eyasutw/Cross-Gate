@@ -660,7 +660,7 @@ const NEWS_LIST_URL = "https://cg.originmood.com/news.html";
 const OWN_WORKER_PROXY_URL = "https://mowuz-proxy.eyasutw.workers.dev/"; // 例如: "https://mowuz-proxy.your-name.workers.dev"
 
 const CORS_PROXIES = [
-  ...(OWN_WORKER_PROXY_URL ? [(u) => `${OWN_WORKER_PROXY_URL}/?url=${encodeURIComponent(u)}`] : []),
+  ...(OWN_WORKER_PROXY_URL ? [(u) => `${OWN_WORKER_PROXY_URL.replace(/\/+$/, "")}/?url=${encodeURIComponent(u)}`] : []),
   (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
   (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
   (u) => `https://proxy.cors.sh/${u}`,
