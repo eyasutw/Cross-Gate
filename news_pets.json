@@ -440,5 +440,83 @@
   "attr": "風10",
   "skills": "氣功彈I",
   "total": 125
+ },
+ {
+  "name": "蒼藍牛頭怪",
+  "race": "不死系",
+  "hp": 42,
+  "atk": 37,
+  "def": 7,
+  "agi": 27,
+  "mp": 7,
+  "skillSlot": 8,
+  "attr": "水10",
+  "skills": "裂空斬LV10、諸刃LV11",
+  "total": 120
+ },
+ {
+  "name": "暴君閻羅",
+  "race": "不死系",
+  "hp": 44,
+  "atk": 42,
+  "def": 5,
+  "agi": 29,
+  "mp": 5,
+  "skillSlot": 8,
+  "attr": "水10",
+  "skills": "連擊LV13、氣功彈LV4、裂空斬LV10",
+  "total": 125
+ },
+ {
+  "name": "冰雪愛絲精靈",
+  "race": "植物系",
+  "hp": 52,
+  "atk": 35,
+  "def": 12,
+  "agi": 20,
+  "mp": 6,
+  "skillSlot": 9,
+  "attr": "地10",
+  "skills": "潛龍殺Lv10、攻擊無效Lv5",
+  "total": 125
+ },
+ {
+  "name": "寒晶絲諾精靈",
+  "race": "植物系",
+  "hp": 35,
+  "atk": 52,
+  "def": 12,
+  "agi": 20,
+  "mp": 6,
+  "skillSlot": 9,
+  "attr": "水10",
+  "skills": "氣功彈Lv1、攻擊反彈Lv5",
+  "total": 125
+ },
+ {
+  "name": "銀雪聖誕精靈",
+  "race": "植物系",
+  "hp": 15,
+  "atk": 6,
+  "def": 12,
+  "agi": 43,
+  "mp": 49,
+  "skillSlot": 9,
+  "attr": "火10",
+  "skills": "混亂衝擊波Lv10、魔法無效Lv5",
+  "total": 125
+ },
+ {
+  "name": "極寒雪兒精靈",
+  "race": "植物系",
+  "hp": 43,
+  "atk": 6,
+  "def": 12,
+  "agi": 15,
+  "mp": 49,
+  "skillSlot": 9,
+  "attr": "風10",
+  "skills": "混亂衝擊波Lv10、單體昏睡魔法Lv10",
+  "total": 125
  }
 ]
