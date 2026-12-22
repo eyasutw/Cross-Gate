@@ -20,6 +20,7 @@ const toNum = (s) => { s = (s || "").trim(); if (s === "" || s === "-") return 0
 const strip = (s) => (s ? s.split("、").map((x) => x.trim()).filter((x) => x && x !== "攻擊" && x !== "防禦").join("、") : s);
 
 export const IMAGES = new Map();
+export const ANNOUNCE = new Map(); // 寵物名 → 公告網址
 // 圖片可能用延遲載入（data-src 等），且常先放 data: 佔位圖，所以逐一檢查、跳過 data:
 const pickImg = ($, scope) => {
   for (const el of $(scope).find("img").toArray()) {
@@ -44,6 +45,8 @@ export function parseMainList(html) {
     if (c.length < 14) return;
     const im = pickImg($, tr);
     if (im && c[2]) IMAGES.set(c[2], absUrl(im, PET_LIST_URL));
+    const ann = $(tr).find("a").toArray().find((a) => /公告/.test($(a).text()) && $(a).attr("href"));
+    if (ann && c[2]) { const u = absUrl($(ann).attr("href"), PET_LIST_URL); if (u) ANNOUNCE.set(c[2], u); }
     out.push([i + 1, c[2], c[4], toNum(c[5]), toNum(c[6]), toNum(c[7]), toNum(c[8]), toNum(c[9]), 0.2, toNum(c[10]), c[12], c[13], c[3]]);
   });
   return out;
@@ -132,8 +135,16 @@ async function main() {
   fs.writeFileSync("pet_data.json", JSON.stringify(pets));
   fs.writeFileSync("pet_data.js", "// 寵物資料庫（永恆初心版本）\nconst PET_DATA = " + JSON.stringify(pets) + ";\n");
   console.log(`共 ${pets.length} 筆；公告更新 ${r.updated}、新增 ${r.added.length}${r.added.length ? "：" + r.added.join("、") : ""}`);
+  // 對還沒有圖片的寵物，改從清單頁給的「專屬公告連結」去抓公告裡的圖（同一篇公告只抓一次，每次最多 60 篇）
   let oldImgs = {};
   try { oldImgs = JSON.parse(fs.readFileSync("pet_images.json", "utf8")); } catch {}
+  const have = (n) => IMAGES.has(n) || oldImgs[n];
+  const todo = [...new Set(pets.filter((p) => !have(p[1]) && ANNOUNCE.has(p[1])).map((p) => ANNOUNCE.get(p[1])))].slice(0, 60);
+  let okPosts = 0;
+  for (const link of todo) {
+    try { parseCards(await get(link), link); okPosts++; } catch (e) { console.warn("略過公告", link, e.message); }
+  }
+  console.log(`補圖：嘗試 ${todo.length} 篇公告，成功讀取 ${okPosts} 篇`);
   const imgs = { ...oldImgs, ...Object.fromEntries(IMAGES) };
   fs.writeFileSync("pet_images.json", JSON.stringify(imgs, null, 1) + "\n");
   console.log(`寵物圖片 ${Object.keys(imgs).length} 張`);
