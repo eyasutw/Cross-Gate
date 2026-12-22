@@ -19,6 +19,9 @@ async function get(url) {
 const toNum = (s) => { s = (s || "").trim(); if (s === "" || s === "-") return 0; const n = parseFloat(s); return isNaN(n) ? 0 : n; };
 const strip = (s) => (s ? s.split("、").map((x) => x.trim()).filter((x) => x && x !== "攻擊" && x !== "防禦").join("、") : s);
 
+export const IMAGES = new Map();
+const absUrl = (src, base) => { try { return new URL(src, base).href; } catch { return null; } };
+
 export function parseMainList(html) {
   const $ = cheerio.load(html);
   const tables = $("table").toArray();
@@ -29,12 +32,14 @@ export function parseMainList(html) {
   $(table).find("tr").slice(1).each((i, tr) => {
     const c = $(tr).find("td,th").map((_, x) => $(x).text().trim()).get();
     if (c.length < 14) return;
+    const im = $(tr).find("img").first().attr("src");
+    if (im && c[2]) IMAGES.set(c[2], absUrl(im, PET_LIST_URL));
     out.push([i + 1, c[2], c[4], toNum(c[5]), toNum(c[6]), toNum(c[7]), toNum(c[8]), toNum(c[9]), 0.2, toNum(c[10]), c[12], c[13], c[3]]);
   });
   return out;
 }
 
-export function parseCards(html) {
+export function parseCards(html, base = NEWS_LIST_URL) {
   const $ = cheerio.load(html);
   const norm = (s) => (s || "").trim().replace(/[:：]$/, "").trim();
   const out = [];
@@ -42,6 +47,8 @@ export function parseCards(html) {
     const n = $(t).find("td,th").map((_, c) => norm($(c).text())).get().filter(Boolean);
     if (n.length < 24 || n[0] !== "寵物名稱" || n[2] !== "能力總檔" || n[3] !== "屬性") return;
     if (n[7] !== "體力" || n[9] !== "種族" || n[11] !== "力量" || n[13] !== "技能格" || n[15] !== "防禦" || n[17] !== "初始技能" || n[19] !== "速度" || n[22] !== "魔法") return;
+    const im = $(t).find("img").first().attr("src");
+    if (im) IMAGES.set(n[4], absUrl(im, base));
     out.push({ name: n[4], race: n[10], hp: toNum(n[8]), atk: toNum(n[12]), def: toNum(n[16]), agi: toNum(n[20]),
       mp: toNum(n[23]), skillSlot: toNum(n[14]), attr: n[6], skills: strip(n[21] ? `${n[18]}、${n[21]}` : n[18]), total: toNum(n[5]) });
   });
@@ -60,7 +67,7 @@ async function fetchNews() {
   if (!links.length) throw new Error("找不到公告連結");
   const found = new Map();
   for (const l of links) {
-    try { for (const p of parseCards(await get(l))) found.set(p.name, p); } catch (e) { console.warn("略過公告", e.message); }
+    try { for (const p of parseCards(await get(l), l)) found.set(p.name, p); } catch (e) { console.warn("略過公告", e.message); }
   }
   return [...found.values()];
 }
@@ -115,6 +122,11 @@ async function main() {
   fs.writeFileSync("pet_data.json", JSON.stringify(pets));
   fs.writeFileSync("pet_data.js", "// 寵物資料庫（永恆初心版本）\nconst PET_DATA = " + JSON.stringify(pets) + ";\n");
   console.log(`共 ${pets.length} 筆；公告更新 ${r.updated}、新增 ${r.added.length}${r.added.length ? "：" + r.added.join("、") : ""}`);
+  let oldImgs = {};
+  try { oldImgs = JSON.parse(fs.readFileSync("pet_images.json", "utf8")); } catch {}
+  const imgs = { ...oldImgs, ...Object.fromEntries(IMAGES) };
+  fs.writeFileSync("pet_images.json", JSON.stringify(imgs, null, 1) + "\n");
+  console.log(`寵物圖片 ${Object.keys(imgs).length} 張`);
   await pushSupabase(pets);
 }
 

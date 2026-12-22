@@ -122,6 +122,14 @@
     background: var(--panel-bg); border-radius: 8px; padding: 20px; max-width: 420px; width: 90%;
   }
   .modal-box .actions { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+
+  #petCard{margin:6px 0 10px}
+  #petCard table.pc{border-collapse:collapse;width:100%;max-width:600px;table-layout:fixed;background:#f8f0cc;color:#7a4300;font-size:14px;text-align:center}
+  #petCard table.pc th{background:#7a4300;color:#fff;font-weight:600;padding:6px 8px;border:1px dotted #c9b27a}
+  #petCard table.pc td{padding:6px 8px;border:1px dotted #c9b27a}
+  #petCard table.pc td.lab{background:#7a4300;color:#fff}
+  #petCard table.pc td.skills{text-align:left;line-height:1.5}
+  #petCard img{max-width:96px;max-height:96px;image-rendering:auto}
 </style>
 </head>
 <body>
@@ -206,6 +214,7 @@
           <span id="infoBprate" style="display:none">能力倍率：-</span>
         </span>
       </div>
+      <div id="petCard" style="display:none"></div>
       <div class="row">
         <label>當前等級：</label><input type="number" id="calcLvl" value="1" min="1" style="width:70px">
         <button id="btnCalc" class="btn-primary" style="width:auto">計算 (算檔)</button>

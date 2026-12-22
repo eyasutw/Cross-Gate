@@ -118,6 +118,7 @@ function stripBasicSkills(s) {
 
 // ── 寵物清單 ──────────────────────────────────────────────
 function clearSelectedDisplay() {
+  if (typeof renderPetCard === "function") renderPetCard(null);
   selectedPet = null; selectedIdx = null;
   const lbl = document.getElementById("selectedPetLabel");
   lbl.textContent = "尚未選取寵物"; lbl.classList.remove("active");
@@ -153,6 +154,44 @@ function renderPetList(keyword) {
   });
 }
 
+
+// ── 官網風格寵物資訊卡（點選寵物時顯示）────────────────────────
+let petImages = {};
+async function loadPetImages() {
+  try {
+    const r = await fetch("pet_images.json?t=" + Date.now(), { cache: "no-store" });
+    if (r.ok) petImages = await r.json();
+  } catch (e) { /* 沒有圖片資料也沒關係 */ }
+}
+loadPetImages();
+
+function escHtml(x) {
+  return String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function renderPetCard(pet) {
+  const box = document.getElementById("petCard");
+  if (!box) return;
+  if (!pet) { box.style.display = "none"; box.innerHTML = ""; return; }
+  const total = Math.round((pet[3] + pet[4] + pet[5] + pet[6] + pet[7]) * 100) / 100;
+  const skills = stripBasicSkills(pet[11]) || "";
+  const img = petImages[pet[1]]
+    ? `<img src="${escHtml(petImages[pet[1]])}" alt="${escHtml(pet[1])}" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
+    : `<span style="opacity:.5">（無圖）</span>`;
+  const n = (v) => Math.round(v);
+  box.innerHTML = `<table class="pc"><colgroup><col style="width:22%"><col style="width:22%"><col style="width:12%"><col style="width:12%"><col style="width:16%"><col style="width:16%"></colgroup>
+    <tr><th style="width:20%">寵物名稱</th><th style="width:20%">寵物形象</th><th colspan="2">能力總檔</th><th colspan="2">屬性</th></tr>
+    <tr><td rowspan="6">${escHtml(pet[1])}</td><td rowspan="6">${img}</td>
+        <td colspan="2">${total}</td><td colspan="2">${escHtml(pet[10] || "-")}</td></tr>
+    <tr><td class="lab">體力</td><td>${n(pet[3])}</td><td class="lab">種族</td><td>${escHtml(pet[2])}</td></tr>
+    <tr><td class="lab">力量</td><td>${n(pet[4])}</td><td class="lab">技能格</td><td>${pet[9] != null ? n(pet[9]) : "-"}</td></tr>
+    <tr><td class="lab">防禦</td><td>${n(pet[5])}</td><td class="lab">初始技能</td><td>攻擊、防禦</td></tr>
+    <tr><td class="lab">速度</td><td>${n(pet[6])}</td><td colspan="2" rowspan="2" class="skills">${escHtml(skills || "-")}</td></tr>
+    <tr><td class="lab">魔法</td><td>${n(pet[7])}</td></tr>
+  </table>`;
+  box.style.display = "block";
+}
+
 function selectPet(idx) {
   const pet = pets[idx];
   selectedPet = pet; selectedIdx = idx;
@@ -166,6 +205,7 @@ function selectPet(idx) {
   document.getElementById("infoAttr").textContent = `屬性：${attr}`;
   document.getElementById("infoSkillSlot").textContent = `技能欄：${skillSlot}格`;
   document.getElementById("infoBprate").textContent = `能力倍率：${pet[8]}`;
+  renderPetCard(pet);
   document.getElementById("simPetName").textContent = `寵物名稱：${pet[1]}`;
   document.getElementById("simPetInfo").textContent = `基礎資訊：種族:${pet[2]} | 屬性:${attr} | 技能欄:${skillSlot}格`;
   document.getElementById("simPetSkills").textContent = `技能清單：${skills}`;
