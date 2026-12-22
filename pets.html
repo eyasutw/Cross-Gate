@@ -188,7 +188,7 @@
         <input type="text" id="searchBox" style="flex:1" placeholder="輸入寵物名稱或編號">
         <button id="btnUpdate" class="btn-orange">⟳ 更新寵物資料</button>
       </div>
-      <div class="row" id="dataSyncRow" style="flex-wrap:wrap;gap:6px 10px;background:#00000008;border-radius:4px;padding:6px 8px">
+      <div class="row" id="dataSyncRow" style="display:none;flex-wrap:wrap;gap:6px 10px;background:#00000008;border-radius:4px;padding:6px 8px">
         <span style="font-weight:bold;color:#555">資料同步：</span>
         <button id="btnExportPets" style="background:#ddd;color:#333">⬇ 匯出目前資料 (JSON)</button>
         <input type="file" id="importFileInput" accept="application/json,.json" style="max-width:180px">
@@ -203,7 +203,7 @@
           <span id="infoRace">種族：-</span>
           <span id="infoAttr">屬性：-</span>
           <span id="infoSkillSlot">技能欄：-格</span>
-          <span id="infoBprate">能力倍率：-</span>
+          <span id="infoBprate" style="display:none">能力倍率：-</span>
         </span>
       </div>
       <div class="row">
