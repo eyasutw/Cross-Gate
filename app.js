@@ -136,7 +136,7 @@ function renderPetList(keyword) {
   const tbody = document.getElementById("petTableBody");
   tbody.innerHTML = "";
   pets.forEach((p, idx) => {
-    if (kw && !p[1].includes(kw) && String(p[0]) !== kw) return;
+    if (kw && !p[1].includes(kw) && String(p[0]) !== kw && !(p[11] || "").toLowerCase().includes(kw.toLowerCase())) return;
     const idDisp = p[0] == null ? "-" : p[0];
     const attr = p[10] != null ? p[10] : "-";
     const skills = stripBasicSkills(p[11]) || "-";
