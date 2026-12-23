@@ -10,12 +10,12 @@
   body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;font-size:14px}
   .wrap{padding:20px 20px 60px}
   h1{margin:0 0 12px;font-size:20px;color:var(--gold)}
-  .top{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+  .top{display:flex;flex-wrap:wrap;gap:14px;justify-content:flex-start;align-items:flex-start;margin-bottom:16px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-width:170px}
   .card .k{color:var(--dim);font-size:12px}
   .card .v{font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
   /* 右上：擁有者小計（最多同時看到 4 個，超過往右捲動） */
-  .owners{display:grid;grid-template-columns:repeat(6,172px);gap:10px;margin-left:auto}
+  .owners{display:grid;grid-template-columns:repeat(6,150px);gap:10px;margin-left:0}
   .owners .card{min-width:0;padding:8px 14px}
   .owners .card .o{font-weight:700;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .owners .card .v{font-size:18px}
@@ -23,6 +23,7 @@
   .owners .card{position:relative}
   .titlebar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
   .titlebar h1{margin:0}
+  .titlebar .hint{color:var(--dim);font-size:13px}
   .banner{display:none;align-items:center;gap:12px;flex-wrap:wrap;background:#fbe9c8;border:1px solid var(--accent);border-radius:10px;padding:10px 14px;margin-bottom:14px}
   .view .banner{display:none}
   .view .tabadd,.view .tab .x,.view #btnClear{display:none}
@@ -84,7 +85,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="titlebar"><h1>寵物技能費用</h1><button id="btnShareAll" title="複製全部資料的分享連結">🔗 分享資料</button></div>
+  <div class="titlebar"><h1>寵物技能費用</h1><button id="btnShareAll" title="複製全部資料的分享連結">🔗 分享資料</button><span class="hint">右邊打勾取消表示不收費</span></div>
   <div class="banner" id="banner"><span id="bannerText"></span><button id="btnSaveMine">存到我的資料</button><button id="btnBackMine">回到我的資料</button></div>
 
   <div class="top">
