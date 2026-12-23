@@ -31,7 +31,7 @@
   .tab .x:hover{opacity:1;color:var(--danger)}
   .tabadd{margin:0 6px 4px;padding:2px 10px;font-size:16px}
   .tabspacer{flex:1}
-  .panel{display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:16px;padding:18px 4px}
+  .panel{display:grid;grid-template-columns:210px 1fr;gap:16px;padding:18px 4px}
   @media (max-width:820px){.panel{grid-template-columns:1fr}}
   fieldset{margin:0;border:1px solid var(--line);border-radius:10px;padding:14px 16px 16px;background:var(--panel)}
   legend{padding:0 8px;color:var(--dim);font-weight:700}
@@ -41,8 +41,17 @@
   .field input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:8px 10px;font-size:14px;font-family:inherit;outline:none}
   .field input:focus{border-color:var(--accent2)}
   .totalline{display:flex;justify-content:space-between;padding-top:10px;border-top:1px dashed var(--line);font-weight:700;color:var(--gold)}
-  .skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px 16px}
-  .skills label{display:block;margin-bottom:5px}
+  .skills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 16px}
+  @media (max-width:1180px){.skills{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media (max-width:900px){.skills{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .skills .lab{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+  /* 收費開關：綠色靠右＝收費（預設），灰色靠左＝不收費 */
+  .tg{position:relative;width:38px;height:20px;border-radius:10px;border:0;padding:0;background:#16c27a;transition:background .15s;flex:none}
+  .tg::after{content:"";position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:#1a1d2b;border:2px solid #0e1020;box-sizing:border-box;transition:all .15s}
+  .tg.off{background:#4a527f}
+  .tg.off::after{right:auto;left:2px}
+  .sel .pr.nc{text-decoration:line-through;opacity:.6}
+  .sel .nc-t{color:#9fb0ff;font-size:12px;white-space:nowrap}
   /* 下拉選框（參考系統畫面：灰底圓角、未選擇、右側箭頭） */
   .sel{width:100%;display:flex;align-items:center;gap:8px;text-align:left;background:#2b3466;border:1px solid #3d4a85;border-radius:6px;padding:9px 12px;font-size:14px;min-height:38px}
   .sel:hover{border-color:var(--accent2)}
@@ -148,7 +157,7 @@ const nameOf  = (key)=> key && BYKEY.has(key) ? BYKEY.get(key).name : key;
 const fmt = (n)=> Number(n).toLocaleString("en-US");
 
 // ── 狀態 ────────────────────────────────────────────────
-function blankPet(){ return {owner:"",name:"",level:"",skills:Array(SLOTS).fill("")}; }
+function blankPet(){ return {owner:"",name:"",level:"",skills:Array(SLOTS).fill(""),off:Array(SLOTS).fill(false)}; }
 function blankState(){ return {active:0,pets:Array.from({length:4},blankPet)}; }
 function cleanLevel(v){
   const d=String(v??"").replace(/\D/g,"");
@@ -156,7 +165,7 @@ function cleanLevel(v){
   let n=parseInt(d,10); if(n<1) return ""; if(n>145) n=145; return String(n);
 }
 function norm(s){
-  let pets=s.pets.map(p=>({owner:p.owner||"",name:p.name||"",level:cleanLevel(p.level),skills:Array.from({length:SLOTS},(_,i)=>(p.skills&&p.skills[i])||"")}));
+  let pets=s.pets.map(p=>({owner:p.owner||"",name:p.name||"",level:cleanLevel(p.level),skills:Array.from({length:SLOTS},(_,i)=>(p.skills&&p.skills[i])||""),off:Array.from({length:SLOTS},(_,i)=>!!(p.off&&p.off[i]))}));
   if(!pets.length) pets=[blankPet()];
   let a=Number(s.active)||0; if(a<0||a>=pets.length) a=0;
   return {active:a,pets};
@@ -168,7 +177,7 @@ function load(){
 function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
 let state = load() || blankState();
 
-function petTotal(p){ return p.skills.reduce((a,k)=>a+priceOf(k),0); }
+function petTotal(p){ return p.skills.reduce((a,k,i)=>a+(p.off[i]?0:priceOf(k)),0); }
 function esc(x){ return String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
 // ── 繪製 ────────────────────────────────────────────────
@@ -183,8 +192,8 @@ function renderPanel(){
   const p=state.pets[state.active], i=state.active;
   let sk="";
   for(let s=0;s<SLOTS;s++){
-    const k=p.skills[s], pr=priceOf(k);
-    sk+=`<div><label>技能格${s+1}</label><button class="sel ${k?"":"empty"}" data-s="${s}"><span class="nm">${k?esc(nameOf(k)):"未選擇"}</span><span class="pr">${k&&pr?fmt(pr)+" G":""}</span></button></div>`;
+    const k=p.skills[s], pr=priceOf(k), off=p.off[s];
+    sk+=`<div><div class="lab"><label>技能格${s+1}</label><button class="tg ${off?"off":""}" data-tg="${s}" title="${off?"不收費（點一下改回收費）":"收費（點一下改為不收費）"}"></button></div><button class="sel ${k?"":"empty"}" data-s="${s}"><span class="nm">${k?esc(nameOf(k)):"未選擇"}</span>${k&&pr?(off?`<span class="nc-t">不收費</span>`:`<span class="pr">${fmt(pr)} G</span>`):""}</button></div>`;
   }
   panel.innerHTML=`
     <fieldset><legend>寵物資料</legend>
@@ -225,7 +234,11 @@ panel.addEventListener("input",e=>{
   if(f==="name"){ const tab=tabbar.querySelector(".tab.active"); if(tab){ tab.firstChild.nodeValue=tabTitle(state.pets[state.active],state.active); } }
   updateSummary();
 });
-panel.addEventListener("click",e=>{ const b=e.target.closest(".sel"); if(b) openPicker(b); });
+panel.addEventListener("click",e=>{
+  const g=e.target.closest(".tg");
+  if(g){ const s=+g.dataset.tg, p=state.pets[state.active]; p.off[s]=!p.off[s]; save(); renderPanel(); updateSummary(); return; }
+  const b=e.target.closest(".sel"); if(b) openPicker(b);
+});
 document.getElementById("btnClear").onclick=()=>{
   if(!confirm("確定要清空所有資料（擁有者、寵物名稱、等級、技能）？")) return;
   state=blankState(); save(); render();
