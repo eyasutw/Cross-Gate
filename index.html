@@ -48,12 +48,12 @@
 <div class="portal">
   <div class="sidebar">
     <div class="brand"><button class="toggle" id="toggleSidebar" title="收合／展開選單">☰</button><span class="brand-text">Cross-Gate 工具站</span></div>
-    <div class="menu-item active" data-page="pets.html" title="寵物算檔模擬"><span class="ico">🐾</span><span class="txt">寵物算檔模擬</span></div>
-    <div class="menu-item" data-page="items.html" title="飾品資料庫"><span class="ico">💎</span><span class="txt">飾品資料庫</span></div>
-    <div class="menu-item" data-page="skill_cost.html" title="寵物技能費用"><span class="ico">💰</span><span class="txt">寵物技能費用</span></div>
+    <div class="menu-item active" data-route="pets" title="寵物算檔模擬"><span class="ico">🐾</span><span class="txt">寵物算檔模擬</span></div>
+    <div class="menu-item" data-route="items" title="飾品資料庫"><span class="ico">💎</span><span class="txt">飾品資料庫</span></div>
+    <div class="menu-item" data-route="skill" title="寵物技能費用"><span class="ico">💰</span><span class="txt">寵物技能費用</span></div>
   </div>
   <div class="content">
-    <iframe id="contentFrame" src="pets.html"></iframe>
+    <iframe id="contentFrame"></iframe>
   </div>
 </div>
 
@@ -66,13 +66,27 @@
       try { localStorage.setItem("cg_sidebar_collapsed", sb.classList.contains("collapsed") ? "1" : "0"); } catch (e) {}
     });
   })();
-  document.querySelectorAll(".menu-item").forEach((item) => {
-    item.addEventListener("click", () => {
-      document.querySelectorAll(".menu-item").forEach((i) => i.classList.remove("active"));
-      item.classList.add("active");
-      document.getElementById("contentFrame").src = item.dataset.page;
-    });
-  });
+  // 每個分頁都有自己的網址：index.html#pets / #items / #skill
+  const ROUTES = { pets: "pets.html", items: "items.html", skill: "skill_cost.html" };
+  const items = document.querySelectorAll(".menu-item");
+  let current = null;
+  function show(route, push) {
+    if (!ROUTES[route]) route = "pets";
+    items.forEach((i) => i.classList.toggle("active", i.dataset.route === route));
+    const frame = document.getElementById("contentFrame");
+    // 用 replace 切換 iframe，避免 iframe 自己多出瀏覽記錄，讓「上一頁」只依網址 # 前後切換
+    if (current !== route) {
+      if (current && frame.contentWindow) frame.contentWindow.location.replace(ROUTES[route]);
+      else frame.src = ROUTES[route];
+      current = route;
+    }
+    const item = document.querySelector(`.menu-item[data-route="${route}"]`);
+    document.title = (item ? item.title + "｜" : "") + "Cross-Gate 工具站";
+    if (push && location.hash !== "#" + route) history.pushState(null, "", "#" + route);
+  }
+  items.forEach((item) => item.addEventListener("click", () => show(item.dataset.route, true)));
+  window.addEventListener("hashchange", () => show(location.hash.slice(1), false));
+  show(location.hash.slice(1) || "pets", false);
 </script>
 
 </body>
