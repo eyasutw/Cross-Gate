@@ -5,48 +5,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>寵物技能費用</title>
 <style>
-  :root{--bg:#12162a;--panel:#1b2140;--panel2:#232b52;--line:#333e6e;--gold:#e9d9a6;--text:#e9e6d8;--dim:#9aa0c4;--danger:#ff7b8a;--ok:#7fd6a8;--accent:#c9a24b}
+  :root{--bg:#12162a;--panel:#1b2140;--panel2:#232b52;--line:#333e6e;--gold:#e9d9a6;--text:#e9e6d8;--dim:#9aa0c4;--danger:#ff7b8a;--accent:#ff6f61;--accent2:#c9a24b}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;font-size:14px}
   .wrap{padding:20px 20px 60px}
-  h1{margin:0 0 4px;font-size:20px;color:var(--gold)}
-  .sub{color:var(--dim);margin-bottom:14px;font-size:13px}
-  .summary{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+  h1{margin:0 0 12px;font-size:20px;color:var(--gold)}
+  .top{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:stretch;margin-bottom:16px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-width:170px}
   .card .k{color:var(--dim);font-size:12px}
   .card .v{font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
-  .card input{width:130px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 6px;font-size:16px;font-weight:700}
-  .neg{color:var(--danger)} .pos{color:var(--ok)}
-  .top{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
-  .top .summary{margin-bottom:0}
-  .ownerbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-left:auto;min-width:240px;max-width:100%}
-  .ownerbox .k{color:var(--dim);font-size:12px;margin-bottom:6px}
-  .ownerbox table.owners th,.ownerbox table.owners td{padding:4px 10px;font-size:13px}
-  .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+  /* 右上：擁有者小計（最多同時看到 4 個，超過往右捲動） */
+  .owners{display:flex;gap:10px;overflow-x:auto;margin-left:auto;max-width:calc(4 * 172px + 3 * 10px);padding-bottom:4px}
+  .owners .card{flex:0 0 172px;min-width:0;padding:8px 14px}
+  .owners .card .o{font-weight:700;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .owners .card .v{font-size:18px}
+  .owners .card .s{color:var(--dim);font-size:12px}
   button{font-family:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:6px;padding:6px 12px;font-size:13px}
-  button:hover{border-color:var(--accent)}
-  button.primary{background:var(--accent);color:#1a1a1a;border-color:var(--accent);font-weight:700}
-  .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);max-height:calc(100vh - 280px)}
-  table{border-collapse:separate;border-spacing:0;min-width:100%}
-  th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0;min-width:150px;max-width:190px;vertical-align:middle}
-  th.rowh{position:sticky;left:0;z-index:2;background:var(--panel2);color:var(--gold);min-width:110px;max-width:110px;padding:8px 10px;text-align:left;font-weight:600}
-  td input.cellin{width:100%;background:transparent;border:0;color:var(--text);padding:8px 10px;font-size:14px;font-family:inherit;outline:none}
-  td input.cellin:focus{background:#ffffff10}
-  .skillbtn{width:100%;text-align:left;border:0;border-radius:0;background:transparent;padding:8px 10px;min-height:36px;display:flex;justify-content:space-between;gap:6px;align-items:center}
-  .skillbtn:hover{background:#ffffff0d}
-  .skillbtn .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .skillbtn .pr{color:var(--dim);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .skillbtn.empty .nm{color:#ffffff40}
-  tr.total th,tr.total td{background:var(--panel2);font-weight:700}
-  tr.total td{padding:8px 10px;text-align:right;font-variant-numeric:tabular-nums;color:var(--gold)}
-  .colhead{display:flex;justify-content:flex-end;padding:2px 4px}
-  .colhead button{padding:0 7px;font-size:12px;border:0;background:transparent;color:var(--dim)}
-  .colhead button:hover{color:var(--danger)}
-  h2{font-size:15px;color:var(--gold);margin:22px 0 8px}
-  table.owners{min-width:0}
-  table.owners th,table.owners td{padding:6px 14px;min-width:0;max-width:none}
-  table.owners td.num{text-align:right;font-variant-numeric:tabular-nums}
-  table.owners th{background:var(--panel2);color:var(--gold)}
+  button:hover{border-color:var(--accent2)}
+  /* 多頁籤 */
+  .tabbar{display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto}
+  .tab{display:flex;align-items:center;gap:8px;padding:10px 16px;cursor:pointer;color:var(--dim);border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px}
+  .tab:hover{color:var(--text)}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+  .tab .x{font-size:12px;opacity:.6;padding:0 2px}
+  .tab .x:hover{opacity:1;color:var(--danger)}
+  .tabadd{margin:0 6px 4px;padding:2px 10px;font-size:16px}
+  .tabspacer{flex:1}
+  .panel{display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:16px;padding:18px 4px}
+  @media (max-width:820px){.panel{grid-template-columns:1fr}}
+  fieldset{margin:0;border:1px solid var(--line);border-radius:10px;padding:14px 16px 16px;background:var(--panel)}
+  legend{padding:0 8px;color:var(--dim);font-weight:700}
+  .field{margin-bottom:14px}
+  .field label{display:block;margin-bottom:5px;color:var(--text)}
+  .req{color:var(--danger);margin-right:3px}
+  .field input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:8px 10px;font-size:14px;font-family:inherit;outline:none}
+  .field input:focus{border-color:var(--accent2)}
+  .totalline{display:flex;justify-content:space-between;padding-top:10px;border-top:1px dashed var(--line);font-weight:700;color:var(--gold)}
+  .skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px 16px}
+  .skills label{display:block;margin-bottom:5px}
+  /* 下拉選框（參考系統畫面：灰底圓角、未選擇、右側箭頭） */
+  .sel{width:100%;display:flex;align-items:center;gap:8px;text-align:left;background:#2b3466;border:1px solid #3d4a85;border-radius:6px;padding:9px 12px;font-size:14px;min-height:38px}
+  .sel:hover{border-color:var(--accent2)}
+  .sel .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sel.empty .nm{color:#c3c8e6}
+  .sel .pr{color:var(--dim);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .sel::after{content:"";border:5px solid transparent;border-top:7px solid #c3c8e6;border-bottom:0;margin-left:2px}
   /* picker */
   #picker{position:fixed;z-index:50;width:360px;max-width:calc(100vw - 16px);background:#1f2547;border:1px solid var(--accent);border-radius:10px;box-shadow:0 12px 36px #000a;display:none;flex-direction:column;max-height:70vh}
   #picker input{margin:8px;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;font-family:inherit}
@@ -59,8 +62,7 @@
   .opt.act,.opt:hover{background:#ffffff14}
   .opt.clear{color:var(--dim);padding-left:8px}
   .none{padding:12px;color:var(--dim)}
-  .hint{color:var(--dim);font-size:12px;margin-top:10px;line-height:1.7}
-  @media (max-width:640px){.wrap{padding:12px 12px 60px}.card{min-width:140px}}
+  .opt.clear{color:var(--dim);padding-left:8px}
 </style>
 </head>
 <body>
@@ -68,20 +70,13 @@
   <h1>寵物技能費用</h1>
 
   <div class="top">
-  <div class="summary">
     <div class="card"><div class="k">總使用額度</div><div class="v" id="sumUsed">0</div></div>
-    <div class="card"><div class="k">尚存額度</div><div class="v" id="sumLeft">0</div></div>
-  </div>
-  <div class="ownerbox"><div class="k">各擁有者技能費用小計</div><table class="owners" id="ownerTbl"></table></div>
+    <div class="owners" id="owners"></div>
   </div>
 
-  <div class="toolbar">
-    <button class="primary" id="btnAddPet">＋ 新增寵物欄位</button>
-    <button id="btnClear">清空資料</button>
-  </div>
-
-  <div class="tablewrap"><table id="grid"></table></div>
-
+  <div class="tabbar" id="tabbar"></div>
+  <div class="panel" id="panel"></div>
+  <div style="margin-top:8px"><button id="btnClear">清空資料</button></div>
 </div>
 
 <div id="picker">
@@ -91,7 +86,6 @@
 
 <script>
 const SLOTS = 13;
-const QUOTA = 3000000;
 const STORE_KEY = "cg_skill_cost_v1";
 const FREE_SHOP = ["安眠曲", "吸血攻擊LV11", "攻擊反彈Lv5", "封塵斷空斬", "恢復魔法LV10", "是非不分", "氣功蛋LV1", "氣功蛋LV2", "破魔*淺龍殺", "迷亂電流", "乾坤一躑點睛I", "崩擊-IV", "強力補血魔法Lv6", "梅杜莎之眼", "混亂衝擊波LV10", "連擊破碎", "連擊亂舞一", "超星必殺", "強力石化魔法LV7", "超強中毒魔法LV5", "超強中毒魔法LV7", "超強石化魔法LV5", "超強石化魔法LV7", "超強昏睡魔法Lv5", "超強酒醉魔法LV7", "超強補血魔法LV5", "潔淨魔法Lv3", "蠱毒之術", "時空燎殺亂", "火之舞"];
 
@@ -154,73 +148,88 @@ const nameOf  = (key)=> key && BYKEY.has(key) ? BYKEY.get(key).name : key;
 const fmt = (n)=> Number(n).toLocaleString("en-US");
 
 // ── 狀態 ────────────────────────────────────────────────
-let state = load() || blankState();
-function blankState(){ return {pets: Array.from({length:4},blankPet)}; }
 function blankPet(){ return {owner:"",name:"",level:"",skills:Array(SLOTS).fill("")}; }
-function load(){
-  try{ const s=JSON.parse(localStorage.getItem(STORE_KEY)||"null"); if(s&&Array.isArray(s.pets)) return norm(s); }catch(e){}
-  return null;
-}
+function blankState(){ return {active:0,pets:Array.from({length:4},blankPet)}; }
 function cleanLevel(v){
   const d=String(v??"").replace(/\D/g,"");
   if(d==="") return "";
   let n=parseInt(d,10); if(n<1) return ""; if(n>145) n=145; return String(n);
 }
 function norm(s){
-  const pets=s.pets.map(p=>({owner:p.owner||"",name:p.name||"",level:cleanLevel(p.level),skills:Array.from({length:SLOTS},(_,i)=>(p.skills&&p.skills[i])||"")}));
-  return {pets};
+  let pets=s.pets.map(p=>({owner:p.owner||"",name:p.name||"",level:cleanLevel(p.level),skills:Array.from({length:SLOTS},(_,i)=>(p.skills&&p.skills[i])||"")}));
+  if(!pets.length) pets=[blankPet()];
+  let a=Number(s.active)||0; if(a<0||a>=pets.length) a=0;
+  return {active:a,pets};
+}
+function load(){
+  try{ const s=JSON.parse(localStorage.getItem(STORE_KEY)||"null"); if(s&&Array.isArray(s.pets)) return norm(s); }catch(e){}
+  return null;
 }
 function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
+let state = load() || blankState();
 
-// ── 繪製 ────────────────────────────────────────────────
-const grid=document.getElementById("grid");
 function petTotal(p){ return p.skills.reduce((a,k)=>a+priceOf(k),0); }
 function esc(x){ return String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
-function render(){
-  let h="<tr><th class='rowh'></th>"+state.pets.map((_,i)=>`<th><div class="colhead"><button data-del="${i}" title="刪除這隻">✕</button></div></th>`).join("")+"</tr>";
-  h+="<tr><th class='rowh'>擁有者</th>"+state.pets.map((p,i)=>`<td><input class="cellin" data-f="owner" data-i="${i}" value="${esc(p.owner)}"></td>`).join("")+"</tr>";
-  h+="<tr><th class='rowh'>寵物名稱</th>"+state.pets.map((p,i)=>`<td><input class="cellin" data-f="name" data-i="${i}" value="${esc(p.name)}"></td>`).join("")+"</tr>";
-  h+="<tr><th class='rowh'>寵物等級</th>"+state.pets.map((p,i)=>`<td><input class="cellin" data-f="level" data-i="${i}" inputmode="numeric" maxlength="3" placeholder="1-145" value="${esc(p.level)}"></td>`).join("")+"</tr>";
+// ── 繪製 ────────────────────────────────────────────────
+const tabbar=document.getElementById("tabbar"), panel=document.getElementById("panel");
+function tabTitle(p,i){ return p.name || ("寵物"+(i+1)); }
+
+function renderTabs(){
+  tabbar.innerHTML = state.pets.map((p,i)=>`<div class="tab ${i===state.active?"active":""}" data-tab="${i}">${esc(tabTitle(p,i))}<span class="x" data-del="${i}" title="刪除">✕</span></div>`).join("")
+    + `<button class="tabadd" id="btnAddPet" title="新增寵物">＋</button><div class="tabspacer"></div>`;
+}
+function renderPanel(){
+  const p=state.pets[state.active], i=state.active;
+  let sk="";
   for(let s=0;s<SLOTS;s++){
-    h+=`<tr><th class='rowh'>技能格${s+1}</th>`+state.pets.map((p,i)=>{
-      const k=p.skills[s]; const pr=priceOf(k);
-      return `<td><button class="skillbtn ${k?"":"empty"}" data-i="${i}" data-s="${s}"><span class="nm">${k?esc(nameOf(k)):"選擇技能"}</span><span class="pr">${k&&pr?fmt(pr):""}</span></button></td>`;
-    }).join("")+"</tr>";
+    const k=p.skills[s], pr=priceOf(k);
+    sk+=`<div><label>技能格${s+1}</label><button class="sel ${k?"":"empty"}" data-s="${s}"><span class="nm">${k?esc(nameOf(k)):"未選擇"}</span><span class="pr">${k&&pr?fmt(pr)+" G":""}</span></button></div>`;
   }
-  h+="<tr class='total'><th class='rowh'>技能總費用</th>"+state.pets.map(p=>`<td>${fmt(petTotal(p))}</td>`).join("")+"</tr>";
-  grid.innerHTML=h;
-  updateSummary();
+  panel.innerHTML=`
+    <fieldset><legend>寵物資料</legend>
+      <div class="field"><label>擁有者</label><input data-f="owner" value="${esc(p.owner)}"></div>
+      <div class="field"><label><span class="req">*</span>寵物名稱</label><input data-f="name" value="${esc(p.name)}"></div>
+      <div class="field"><label><span class="req">*</span>寵物等級</label><input data-f="level" inputmode="numeric" maxlength="3" placeholder="1-145" value="${esc(p.level)}"></div>
+      <div class="totalline"><span>技能總費用</span><span id="petTotal">${fmt(petTotal(p))}</span></div>
+    </fieldset>
+    <fieldset><legend>寵物技能</legend><div class="skills">${sk}</div></fieldset>`;
+}
+function renderOwners(){
+  const m=new Map(); state.pets.forEach(p=>{ const o=p.owner.trim()||"（未填）"; const e=m.get(o)||{n:0,t:0}; e.n++; e.t+=petTotal(p); m.set(o,e); });
+  document.getElementById("owners").innerHTML=[...m].map(([o,e])=>`<div class="card"><div class="o" title="${esc(o)}">${esc(o)}</div><div class="v">${fmt(e.t)}</div><div class="s">${e.n} 隻寵物</div></div>`).join("");
 }
 function updateSummary(){
-  const used=state.pets.reduce((a,p)=>a+petTotal(p),0);
-  const left=QUOTA-used;
-  document.getElementById("sumUsed").textContent=fmt(used);
-  const el=document.getElementById("sumLeft"); el.textContent=fmt(left); el.className="v "+(left<0?"neg":"pos");
-  // 各欄總費用
-  const tds=grid.querySelectorAll("tr.total td"); state.pets.forEach((p,i)=>{ if(tds[i]) tds[i].textContent=fmt(petTotal(p)); });
-  // 各擁有者
-  const m=new Map(); state.pets.forEach(p=>{ const o=(p.owner||"（未填）"); const e=m.get(o)||{n:0,t:0}; e.n++; e.t+=petTotal(p); m.set(o,e); });
-  document.getElementById("ownerTbl").innerHTML="<tr><th>擁有者</th><th>寵物數</th><th>技能費用小計</th></tr>"+
-    [...m].map(([o,e])=>`<tr><td>${esc(o)}</td><td class="num">${e.n}</td><td class="num">${fmt(e.t)}</td></tr>`).join("");
+  document.getElementById("sumUsed").textContent=fmt(state.pets.reduce((a,p)=>a+petTotal(p),0));
+  const t=document.getElementById("petTotal"); if(t) t.textContent=fmt(petTotal(state.pets[state.active]));
+  renderOwners();
 }
+function render(){ renderTabs(); renderPanel(); updateSummary(); }
 
-grid.addEventListener("input",e=>{
-  const t=e.target; if(!t.classList.contains("cellin")) return;
-  if(t.dataset.f==="level"){ const c=cleanLevel(t.value); if(c!==t.value) t.value=c; }
-  state.pets[+t.dataset.i][t.dataset.f]=t.value; save(); updateSummary();
-});
-grid.addEventListener("click",e=>{
+tabbar.addEventListener("click",e=>{
+  if(e.target.id==="btnAddPet"){ state.pets.push(blankPet()); state.active=state.pets.length-1; save(); render(); return; }
   const d=e.target.closest("[data-del]");
-  if(d){ const i=+d.dataset.del; if(confirm("刪除這隻寵物欄位？")){ state.pets.splice(i,1); save(); render(); } return; }
-  const b=e.target.closest(".skillbtn"); if(b) openPicker(b);
+  if(d){
+    const i=+d.dataset.del;
+    if(!confirm("刪除「"+tabTitle(state.pets[i],i)+"」？")) return;
+    state.pets.splice(i,1); if(!state.pets.length) state.pets.push(blankPet());
+    if(state.active>=state.pets.length) state.active=state.pets.length-1;
+    save(); render(); return;
+  }
+  const t=e.target.closest("[data-tab]"); if(t){ state.active=+t.dataset.tab; save(); render(); }
 });
-document.getElementById("btnAddPet").onclick=()=>{ state.pets.push(blankPet()); save(); render(); };
+panel.addEventListener("input",e=>{
+  const t=e.target; const f=t.dataset.f; if(!f) return;
+  if(f==="level"){ const c=cleanLevel(t.value); if(c!==t.value) t.value=c; }
+  state.pets[state.active][f]=t.value; save();
+  if(f==="name"){ const tab=tabbar.querySelector(".tab.active"); if(tab){ tab.firstChild.nodeValue=tabTitle(state.pets[state.active],state.active); } }
+  updateSummary();
+});
+panel.addEventListener("click",e=>{ const b=e.target.closest(".sel"); if(b) openPicker(b); });
 document.getElementById("btnClear").onclick=()=>{
   if(!confirm("確定要清空所有資料（擁有者、寵物名稱、等級、技能）？")) return;
   state=blankState(); save(); render();
 };
-
 
 // ── 技能選單 ────────────────────────────────────────────
 const picker=document.getElementById("picker"), pickSearch=document.getElementById("pickSearch"), pickList=document.getElementById("pickList");
@@ -247,7 +256,7 @@ function markAct(){
   const a=opts[actIdx]; if(a) a.scrollIntoView({block:"nearest"});
 }
 function openPicker(btn){
-  cur={i:+btn.dataset.i,s:+btn.dataset.s};
+  cur={i:state.active,s:+btn.dataset.s};
   pickSearch.value=""; buildList("");
   picker.style.display="flex";
   const r=btn.getBoundingClientRect(), w=picker.offsetWidth, hh=picker.offsetHeight;
@@ -273,9 +282,10 @@ pickList.addEventListener("click",e=>{
   const o=e.target.closest(".opt"); if(!o) return;
   if(o.dataset.clear) choose(""); else if(o.dataset.custom) choose(o.dataset.custom); else if(o.dataset.key) choose(o.dataset.key);
 });
-document.addEventListener("mousedown",e=>{ if(picker.style.display==="flex" && !picker.contains(e.target) && !e.target.closest(".skillbtn")) closePicker(); });
+document.addEventListener("mousedown",e=>{ if(picker.style.display==="flex" && !picker.contains(e.target) && !e.target.closest(".sel")) closePicker(); });
 window.addEventListener("resize",closePicker);
-document.querySelector(".tablewrap").addEventListener("scroll",closePicker);
+panel.addEventListener("scroll",closePicker);
+
 
 render();
 </script>
