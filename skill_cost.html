@@ -350,7 +350,7 @@ window.addEventListener("hashchange",()=>location.reload());
       const list=d.a||d.p.map(p=>Object.assign({o:d.o},p));
       state=norm({active:0,pets:list.map(p=>({owner:p.o||"",name:p.n,level:p.l,skills:p.k,off:Array.from({length:SLOTS},(_,i)=>(p.f||[]).includes(i))}))});
       viewMode=true; document.body.classList.add("view");
-      document.getElementById("bannerText").textContent="👀 分享檢視：全部資料（唯讀，不會改到你自己的資料）";
+      document.getElementById("bannerText").style.display="none";
     }catch(err){ alert("分享連結無法讀取，可能不完整。"); }
   }
   render();
