@@ -309,6 +309,29 @@
   .img-modal-title{ font-weight:700; color: var(--gold); margin-bottom:12px; font-size:16px; }
   .img-modal-body img{ max-width: 70vw; max-height: 65vh; border-radius:8px; }
   .img-modal-body{ color: var(--text-dim); font-size:13px; padding: 20px 10px; }
+  /* ===== 淺色主題（與寵物算檔頁一致） ===== */
+  :root{
+    --bg:#efe4cf; --panel:#f5ecd9; --panel-2:#e6d8b8; --line:#cbb98f;
+    --gold:#7a4300; --gold-soft:#b87a2e; --text:#2b3a3a; --text-dim:#6b6a58;
+    --earth:#8a5a1c; --water:#1f6fb0; --fire:#b32f40; --wind:#2f8a5c; --danger:#b32f40;
+  }
+  body{ background: var(--bg); }
+  h1.title{ background:none; -webkit-background-clip:border-box; background-clip:border-box; color:var(--gold); }
+  .search-box input, .adv-panel input{ background:#fffdf6; }
+  thead th{ color:#5a3a00; }
+  thead th:hover{ background:#d9c9a3; }
+  thead th.sorted .arrow{ color:#7a4300; }
+  tbody td{ border-bottom:1px solid rgba(160,140,100,0.35); }
+  tbody td:first-child{ color:#2b3a3a; }
+  tbody tr:hover td{ background:#ead9b3; }
+  tbody tr:hover td:first-child{ background:#e3d09f; }
+  tbody tr:nth-child(even) td{ background:rgba(0,0,0,0.025); }
+  tbody tr:nth-child(even):hover td{ background:#ead9b3; }
+  .adv-search-btn:hover{ background:#e6d8b8; }
+  .sync-row{ background:rgba(0,0,0,0.03); }
+  .item-name-link{ color:#1a5fb4; }
+  .item-name-link:hover{ color:#0d3d80; }
+  .img-modal-overlay{ background:rgba(40,30,10,0.55); }
 </style>
 </head>
 <body>
@@ -1374,12 +1397,12 @@
     const val = item[col.key];
     if (col.type === "num") {
       if (val === undefined || val === null || val === "" || val === 0 || val === "0") {
-        return `<span style="color:#565f92">—</span>`;
+        return `<span style="color:#a09878">—</span>`;
       }
       return escapeHtml(String(val));
     }
     if (col.type === "text") {
-      return val ? escapeHtml(val) : `<span style="color:#565f92">—</span>`;
+      return val ? escapeHtml(val) : `<span style="color:#a09878">—</span>`;
     }
     return val;
   }

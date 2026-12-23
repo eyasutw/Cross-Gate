@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>寵物技能費用</title>
 <style>
-  :root{--bg:#12162a;--panel:#1b2140;--panel2:#232b52;--line:#333e6e;--gold:#e9d9a6;--text:#e9e6d8;--dim:#9aa0c4;--danger:#ff7b8a;--accent:#ff6f61;--accent2:#c9a24b}
+  :root{--bg:#efe4cf;--panel:#f5ecd9;--panel2:#e6d8b8;--line:#cbb98f;--gold:#7a4300;--text:#2b3a3a;--dim:#6b6a58;--danger:#b32f40;--accent:#c96a2e;--accent2:#3f6d6d}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;font-size:14px}
   .wrap{padding:20px 20px 60px}
@@ -22,7 +22,7 @@
   .owners .card .s{color:var(--dim);font-size:12px}
   .owners .card{position:relative}
   .owners .share{position:absolute;top:6px;right:8px;padding:2px 8px;font-size:12px}
-  .banner{display:none;align-items:center;gap:12px;flex-wrap:wrap;background:#2b3466;border:1px solid var(--accent2);border-radius:10px;padding:10px 14px;margin-bottom:14px}
+  .banner{display:none;align-items:center;gap:12px;flex-wrap:wrap;background:#fbe9c8;border:1px solid var(--accent);border-radius:10px;padding:10px 14px;margin-bottom:14px}
   .view .banner{display:flex}
   .view .tabadd,.view .tab .x,.view #btnClear{display:none}
   .view .tg,.view .sel{pointer-events:none}
@@ -45,7 +45,7 @@
   .field{margin-bottom:14px}
   .field label{display:block;margin-bottom:5px;color:var(--text)}
   .req{color:var(--danger);margin-right:3px}
-  .field input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:8px 10px;font-size:14px;font-family:inherit;outline:none}
+  .field input{width:100%;background:#fffdf6;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:8px 10px;font-size:14px;font-family:inherit;outline:none}
   .field input:focus{border-color:var(--accent2)}
   .totalline{display:flex;justify-content:space-between;padding-top:10px;border-top:1px dashed var(--line);font-weight:700;color:var(--gold)}
   .skills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 16px}
@@ -55,27 +55,27 @@
   /* 收費開關：綠色靠右＝收費（預設），灰色靠左＝不收費 */
   .tg{position:relative;width:38px;height:20px;border-radius:10px;border:0;padding:0;background:#16c27a;transition:background .15s;flex:none}
   .tg::after{content:"";position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:#1a1d2b;border:2px solid #0e1020;box-sizing:border-box;transition:all .15s}
-  .tg.off{background:#4a527f}
+  .tg.off{background:#b9b09a}
   .tg.off::after{right:auto;left:2px}
   .sel .pr.nc{text-decoration:line-through;opacity:.6}
-  .sel .nc-t{color:#9fb0ff;font-size:12px;white-space:nowrap}
+  .sel .nc-t{color:#3f6d6d;font-size:12px;white-space:nowrap}
   /* 下拉選框（參考系統畫面：灰底圓角、未選擇、右側箭頭） */
-  .sel{width:100%;display:flex;align-items:center;gap:8px;text-align:left;background:#2b3466;border:1px solid #3d4a85;border-radius:6px;padding:9px 12px;font-size:14px;min-height:38px}
+  .sel{width:100%;display:flex;align-items:center;gap:8px;text-align:left;background:#e9e4d6;border:1px solid #bfae86;border-radius:6px;padding:9px 12px;color:var(--text);font-size:14px;min-height:38px}
   .sel:hover{border-color:var(--accent2)}
   .sel .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .sel.empty .nm{color:#c3c8e6}
+  .sel.empty .nm{color:#6b6a58}
   .sel .pr{color:var(--dim);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .sel::after{content:"";border:5px solid transparent;border-top:7px solid #c3c8e6;border-bottom:0;margin-left:2px}
+  .sel::after{content:"";border:5px solid transparent;border-top:7px solid #6b6a58;border-bottom:0;margin-left:2px}
   /* picker */
-  #picker{position:fixed;z-index:50;width:360px;max-width:calc(100vw - 16px);background:#1f2547;border:1px solid var(--accent);border-radius:10px;box-shadow:0 12px 36px #000a;display:none;flex-direction:column;max-height:70vh}
-  #picker input{margin:8px;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;font-family:inherit}
+  #picker{position:fixed;z-index:50;width:360px;max-width:calc(100vw - 16px);background:#fffaf0;border:1px solid var(--accent);border-radius:10px;box-shadow:0 12px 36px #0004;display:none;flex-direction:column;max-height:70vh}
+  #picker input{margin:8px;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:#fffdf6;color:var(--text);font-size:14px;font-family:inherit}
   #pickList{overflow:auto;padding:0 6px 8px}
   .grp{font-style:italic;font-weight:700;color:var(--gold);padding:10px 8px 4px}
   .opt{padding:6px 8px 6px 22px;border-radius:6px;cursor:pointer;display:flex;gap:6px;white-space:nowrap;overflow:hidden}
   .opt .code{color:var(--accent);min-width:3.2em}
   .opt .sep{color:var(--dim)}
   .opt .pr{color:var(--dim)}
-  .opt.act,.opt:hover{background:#ffffff14}
+  .opt.act,.opt:hover{background:rgba(0,0,0,.07)}
   .opt.clear{color:var(--dim);padding-left:8px}
   .none{padding:12px;color:var(--dim)}
   .opt.clear{color:var(--dim);padding-left:8px}
