@@ -10,13 +10,13 @@
   body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;font-size:14px}
   .wrap{padding:20px 20px 60px}
   h1{margin:0 0 12px;font-size:20px;color:var(--gold)}
-  .top{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:stretch;margin-bottom:16px}
+  .top{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-width:170px}
   .card .k{color:var(--dim);font-size:12px}
   .card .v{font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
   /* 右上：擁有者小計（最多同時看到 4 個，超過往右捲動） */
-  .owners{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-left:auto}
-  .owners .card{flex:0 0 172px;min-width:0;padding:8px 14px}
+  .owners{display:grid;grid-template-columns:repeat(6,172px);gap:10px;margin-left:auto}
+  .owners .card{min-width:0;padding:8px 14px}
   .owners .card .o{font-weight:700;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .owners .card .v{font-size:18px}
   .owners .card .s{color:var(--dim);font-size:12px}
