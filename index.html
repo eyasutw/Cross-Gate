@@ -70,15 +70,18 @@
   const ROUTES = { pets: "pets.html", items: "items.html", skill: "skill_cost.html" };
   const items = document.querySelectorAll(".menu-item");
   let current = null;
-  function show(route, push) {
+  function show(hashValue, push) {
+    const parts = (hashValue || "").split("~");
+    let route = parts[0]; const arg = parts[1] || "";
     if (!ROUTES[route]) route = "pets";
     items.forEach((i) => i.classList.toggle("active", i.dataset.route === route));
     const frame = document.getElementById("contentFrame");
     // 用 replace 切換 iframe，避免 iframe 自己多出瀏覽記錄，讓「上一頁」只依網址 # 前後切換
-    if (current !== route) {
-      if (current && frame.contentWindow) frame.contentWindow.location.replace(ROUTES[route]);
-      else frame.src = ROUTES[route];
-      current = route;
+    const target = ROUTES[route] + (route === "skill" && arg ? "#v=" + arg : "");
+    if (current !== target) {
+      if (current && frame.contentWindow) frame.contentWindow.location.replace(target);
+      else frame.src = target;
+      current = target;
     }
     const item = document.querySelector(`.menu-item[data-route="${route}"]`);
     document.title = (item ? item.title + "｜" : "") + "Cross-Gate 工具站";
